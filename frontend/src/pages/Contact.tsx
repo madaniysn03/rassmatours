@@ -15,6 +15,7 @@ export function Contact() {
     description:
       'Book a private tour in Tangier: tell us your dates, your group and what you would like to see. Reach Rassma Tours by WhatsApp, phone, email or the form.',
     path: '/contact/',
+    pageType: 'ContactPage',
     image: images.bayFromBeach,
     preload: { image: images.bayFromBeach },
     breadcrumbs: [

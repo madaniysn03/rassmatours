@@ -16,6 +16,14 @@ export const siteConfig = {
     tagline: 'Rassma Tours… it’s more than just a tour.',
     /** Logo complet sur fond ivoire (données structurées). Versions détourées dans public/images/brand/logo-*. */
     logo: '/images/brand/logo-full-ivory-bg.png',
+    /**
+     * Description de l’entreprise (données structurées, page d’accueil) : positionnement validé
+     * par le client (privé, guides locaux, transport privé, aide au ferry, voyageurs venant d’Espagne).
+     */
+    description:
+      'Rassma Tours is a travel agency based in Tangier, Morocco, offering private tours of Tangier and northern Morocco with local guides and private transport, and day trips for travellers crossing from southern Spain by ferry.',
+    /** Variantes du nom sous lesquelles la marque est recherchée (WebSite.alternateName). */
+    alternateNames: ['Rassma Tours Tangier', 'rassmatours.com'],
   },
   /**
    * URL publique, sans slash final : canonical, sitemap, Open Graph, données structurées.
@@ -35,6 +43,12 @@ export const siteConfig = {
       { days: 'Monday to Friday', time: '8:00 – 20:00' },
       { days: 'Saturday', time: '9:00 – 19:00' },
       { days: 'Sunday', time: '9:00 – 17:00' },
+    ],
+    /** Mêmes horaires, format Schema.org (openingHoursSpecification). */
+    hoursSpec: [
+      { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '20:00' },
+      { days: ['Saturday'], opens: '09:00', closes: '19:00' },
+      { days: ['Sunday'], opens: '09:00', closes: '17:00' },
     ],
     responseTime: 'We usually reply within 24 hours.',
     /** Point de rendez-vous : convenu à la réservation (hôtel, port, terminal ferry). À confirmer par le client. */

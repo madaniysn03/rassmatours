@@ -6,10 +6,12 @@ import type { FaqItem } from './faq'
  *
  * Faits vérifiés (site existant, 20/10/2026) : les tours commencent à Tanger, l’agence accueille ses
  * clients au port, aide à l’achat des billets de ferry et propose un accompagnement au port ; tous les
- * tours sont privés ; paiement en espèces le jour même. L’agence ne publie aucun service de transport
- * en Espagne : les villes sans ferry (Marbella, Malaga, Séville) sont traitées comme des points de
- * départ routiers vers Tarifa, pas comme des prestations. Les durées de traversée et de route sont des
- * ordres de grandeur publics, à confirmer (voir research/CLIENT_VALIDATION.md).
+ * tours sont privés ; paiement en espèces le jour même.
+ * Transport en Espagne : la FAQ fournie par le client (src/data/faq.ts, spainFaq) indique que l’agence
+ * organise sur demande les transferts entre l’hébergement en Espagne et le port de Tarifa, avec des
+ * transporteurs partenaires. Les pages Marbella et Malaga (requêtes ciblées) s’appuient sur ce service ;
+ * Séville reste une section du guide. Les durées de traversée et de route sont des ordres de grandeur
+ * publics, à confirmer (voir research/CLIENT_VALIDATION.md).
  */
 export type DepartureKind = 'direct-ferry' | 'ferry-via-tanger-med' | 'drive-to-ferry'
 
@@ -119,43 +121,85 @@ export const spainCities: DepartureCity[] = [
     slug: 'marbella',
     name: 'Marbella',
     kind: 'drive-to-ferry',
-    hasPage: false,
-    summary: 'No ferry leaves from Marbella: drive or take a bus to Tarifa (about 100 km), then cross to Tangier.',
+    hasPage: true,
+    summary: 'No ferry leaves from Marbella: the day starts with the road to Tarifa (about 100 km), then a one-hour crossing straight into the centre of Tangier.',
     logistics: [
-      'Tarifa is roughly 100 kilometres from Marbella, about an hour and a quarter by car along the A-7 and the N-340; Algeciras is a little closer but lands you at Tanger Med.',
-      'Leave early enough for the morning sailing, park at the Tarifa terminal, and cross in about an hour.',
-      'Our part of the day starts at the port in Tangier: a private guide waiting at the exit, the tour you have chosen, and the walk back for your return sailing.',
+      'Tarifa is roughly 100 kilometres from Marbella, about an hour and a quarter by car along the A-7 and the N-340. Algeciras is a little closer, but its ferries land at Tanger Med, 45 kilometres from the city.',
+      'Drive yourself and park at the Tarifa terminal, or ask us for a private transfer from your hotel in Marbella to the port and back: we arrange it with transport companies in southern Spain we have worked with for years.',
+      'We help you choose the sailings and buy the ferry tickets if you wish. Aim for a morning crossing and an early-evening return.',
+      'In Tangier your private guide waits at the exit of the port, the tour you have chosen begins on foot or by private car, and we walk you back to the terminal for your sailing.',
     ],
     timing: [
       { label: 'Road to Tarifa', value: 'About 100 km, 1 h 15 by car' },
       { label: 'Crossing', value: 'About 1 hour from Tarifa' },
       { label: 'Realistic day', value: 'Early start, 5 to 7 hours in Tangier' },
     ],
-    verdict: 'Very doable with an early start. Most Marbella guests drive to Tarifa and take the first sailings out and the last ones back.',
-    faqs: [],
+    verdict: 'Very doable with an early start. Most Marbella guests drive to Tarifa and take the first sailings out and the last ones back; with a transfer from the hotel, the whole day is door to door.',
+    faqs: [
+      {
+        question: 'Is there a ferry from Marbella to Tangier?',
+        answer: 'No. For a day trip, the crossing to take is Tarifa to Tangier Ville, about an hour, which docks in the city centre. Algeciras is closer to Marbella by road, but its ferries go to Tanger Med, about 45 kilometres from Tangier.',
+      },
+      {
+        question: 'Can you pick us up at our hotel in Marbella?',
+        answer: 'Yes, on request. We arrange a private transfer from your accommodation to the port of Tarifa and back with transport companies we have worked with for many years. Tell us your hotel and dates and it is included in your quote.',
+      },
+      {
+        question: 'Is the ferry ticket included?',
+        answer: 'The ferry ticket is bought from the ferry company. We help you choose sailings and buy the tickets on your behalf if you wish; your quote states exactly what is included.',
+      },
+      {
+        question: 'Do we need our passports?',
+        answer: 'Yes. Morocco is outside the Schengen area and a valid passport is required; a national identity card is not enough. Most nationalities do not need a visa for a short stay, but check the rules for yours before you travel.',
+      },
+    ],
     image: images.coastRocks,
-    seo: { title: 'Tangier Day Trip from Marbella', description: 'How to do a Tangier day trip from Marbella: drive to Tarifa, ferry to the city, private guided tour.' },
+    seo: {
+      title: 'Tangier Day Trip from Marbella: Ferry & Guide',
+      description: 'A Tangier day trip from Marbella: road or hotel transfer to Tarifa, one-hour ferry to the city, a private local guide at the port and back for the evening.',
+    },
   },
   {
     slug: 'malaga',
     name: 'Malaga',
     kind: 'drive-to-ferry',
-    hasPage: false,
-    summary: 'From Malaga, Tarifa is about 160 km away: a long but feasible day with the first ferry out.',
+    hasPage: true,
+    summary: 'From Malaga, Tarifa is about 160 km away: a long but rewarding day with an early ferry, or a relaxed one with a night in Tarifa or Tangier.',
     logistics: [
-      'Count about two hours by car from Malaga to the Tarifa terminal (roughly 160 km via the A-7 and the AP-7), a little less to Algeciras.',
-      'With a sailing in the morning and one in the early evening, you keep five to six hours in Tangier.',
-      'Our part of the day starts at the port in Tangier; the road and ferry in Spain are yours to arrange, with our help for the tickets.',
+      'Count about two hours by car from Malaga to the Tarifa terminal (roughly 160 km via the A-7 and the AP-7), a little less to Algeciras, whose ferries land at Tanger Med rather than in the city.',
+      'Drive yourself, or ask us for a private transfer from your accommodation on the Costa del Sol to the port and back, arranged with transport companies in southern Spain we have worked with for years.',
+      'With a sailing in the morning and one in the early evening, you keep five to six hours in Tangier. We help you pick the sailings and buy the tickets if you wish.',
+      'Your private guide meets you at the exit of the port in Tangier and brings you back to the terminal in time for the return crossing.',
     ],
     timing: [
       { label: 'Road to Tarifa', value: 'About 160 km, 2 h by car' },
       { label: 'Crossing', value: 'About 1 hour from Tarifa' },
       { label: 'Realistic day', value: 'Very early start, 5 to 6 hours in Tangier' },
     ],
-    verdict: 'Feasible for a focused day (medina plus Cap Spartel). If you can, sleep in Tarifa the night before, or stay a night in Tangier.',
-    faqs: [],
+    verdict: 'Feasible for a focused day (medina plus Cap Spartel). If you can, sleep in Tarifa the night before, or stay a night in Tangier and add Asilah or Chefchaouen the next day.',
+    faqs: [
+      {
+        question: 'Is a day trip to Tangier from Malaga realistic?',
+        answer: 'Yes, with an early start: about two hours on the road to Tarifa, an hour on the ferry, and five to six hours in Tangier before the evening sailing. For a calmer pace, sleep in Tarifa the night before or stay a night in Tangier.',
+      },
+      {
+        question: 'Can you arrange the transfer from Malaga to the port?',
+        answer: 'Yes, on request. We organise a private transfer from your accommodation to the port of Tarifa and back with trusted transport companies in southern Spain, so the day can be door to door.',
+      },
+      {
+        question: 'Which tours fit a day trip from Malaga?',
+        answer: 'The Tangier walking tour through the medina and the Kasbah, or Cap Spartel and the Caves of Hercules with the old town. Chefchaouen and Asilah need a night in Tangier.',
+      },
+      {
+        question: 'Is the ferry ticket included?',
+        answer: 'The ferry ticket is bought from the ferry company; we help with the sailings and can buy the tickets for you. Your quote states exactly what is included.',
+      },
+    ],
     image: images.coastRoadDusk,
-    seo: { title: 'Tangier Day Trip from Malaga', description: 'How to do a Tangier day trip from Malaga: road to Tarifa, ferry to the city, private guided tour.' },
+    seo: {
+      title: 'Tangier Day Trip from Malaga: Ferry & Guide',
+      description: 'A Tangier day trip from Malaga: road or transfer to Tarifa, the ferry to the city port, a private local guide in Tangier, or a relaxed overnight version.',
+    },
   },
   {
     slug: 'seville',

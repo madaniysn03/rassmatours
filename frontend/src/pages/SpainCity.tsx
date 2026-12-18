@@ -49,7 +49,7 @@ function SpainCityPage({ city: c }: { city: NonNullable<ReturnType<typeof getSpa
             <Breadcrumbs tone="ivory" items={[{ label: 'Home', to: '/' }, { label: 'Day trips from Spain', to: '/day-trips-from-spain/' }, { label: c.name }]} />
           </div>
           <span className="enter eyebrow mt-8 mb-5" style={{ '--enter-delay': '140ms' } as React.CSSProperties}>
-            {c.kind === 'direct-ferry' ? 'Direct ferry to the city' : 'Ferry to Tanger Med, then the city'}
+            {c.kind === 'direct-ferry' ? 'Direct ferry to the city' : c.kind === 'drive-to-ferry' ? 'By road to Tarifa, then the ferry' : 'Ferry to Tanger Med, then the city'}
           </span>
           <h1 className="enter display-lg max-w-3xl" style={{ '--enter-delay': '220ms' } as React.CSSProperties}>
             Tangier day trip from {c.name}
@@ -91,6 +91,7 @@ function SpainCityPage({ city: c }: { city: NonNullable<ReturnType<typeof getSpa
                 <li>Meeting at the ferry terminal exit and return to the terminal for your sailing.</li>
                 <li>Help choosing sailings and buying ferry tickets if you wish, and port accompaniment.</li>
                 <li>Private air-conditioned vehicle on tours that leave the old town (Cap Spartel, Caves of Hercules).</li>
+                {c.kind === 'drive-to-ferry' && <li>On request, a private transfer between your accommodation in {c.name} and the port, with our transport partners in Spain.</li>}
               </ul>
               <p className="note mt-5">The ferry ticket, entrance fees, meals and gratuities are not part of the tour unless your quote says so. Prices are confirmed with your quote; payment in cash, in dirhams or euros, at the end of the tour.</p>
             </div>
@@ -153,7 +154,7 @@ function SpainCityPage({ city: c }: { city: NonNullable<ReturnType<typeof getSpa
                 </Link>
               ))}
               <Link to="/day-trips-from-spain/" className="group flex items-center justify-between gap-4 rounded-2xl bg-sand/70 px-5 py-4 transition-colors hover:bg-sand">
-                <span className="font-display text-xl">Marbella, Malaga, Seville and the ferry guide</span>
+                <span className="font-display text-xl">All departure cities in southern Spain</span>
                 <ArrowRightIcon size={18} className="shrink-0 text-brass transition-transform group-hover:translate-x-1" />
               </Link>
               <Link to="/tangier-ferry-guide/" className="group flex items-center justify-between gap-4 rounded-2xl bg-sand/70 px-5 py-4 transition-colors hover:bg-sand">

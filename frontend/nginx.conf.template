@@ -23,6 +23,17 @@ server {
   add_header X-Content-Type-Options nosniff always;
   add_header Referrer-Policy strict-origin-when-cross-origin always;
 
+  # Domaine canonique : www.rassmatours.com -> rassmatours.com (301), sinon Google voit deux copies du site.
+  if ($host ~* ^www\.(.+)$) {
+    return 301 https://$1$request_uri;
+  }
+
+  # /index.html et /tours/index.html : doublons des URL à slash final, redirigés (301).
+  # $request_uri est l'URL d'origine : la redirection interne de la directive index n'est pas concernée.
+  if ($request_uri ~ ^([^?]*/)index\.html(\?.*)?$) {
+    return 301 $1$2;
+  }
+
   # Anciennes URL : redirections 301 générées depuis dist/_redirects au build de l'image.
   include /etc/nginx/redirects.conf;
 

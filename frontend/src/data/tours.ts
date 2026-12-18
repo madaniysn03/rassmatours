@@ -266,7 +266,7 @@ export const tours: Tour[] = [
     destinationSlugs: ['asilah'],
     relatedSlugs: ['chefchaouen-day-trip', 'cap-spartel-hercules-caves'],
     seo: {
-      title: 'Asilah Day Trip from Tangier, Private Tour',
+      title: 'Tangier to Asilah Day Trip: Private Tour',
       description: 'A private Asilah day trip from Tangier, 5 to 6 hours: coastal drive, whitewashed medina, Portuguese ramparts, festival murals and lunch by the ocean.',
     },
   },
@@ -321,7 +321,7 @@ export const tours: Tour[] = [
     destinationSlugs: ['chefchaouen'],
     relatedSlugs: ['asilah-day-trip', 'tangier-walking-tour'],
     seo: {
-      title: 'Chefchaouen Day Trip from Tangier, Private',
+      title: 'Tangier to Chefchaouen Day Trip: Private Tour',
       description: 'A private Chefchaouen day trip from Tangier, full day in the blue town of the Rif Mountains: medina, artisans, viewpoints, lunch and a local guide.',
     },
   },

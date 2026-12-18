@@ -3,21 +3,21 @@
   "pages": [
     {
       "path": "/",
-      "primary": "Tangier day trips from Spain",
+      "primary": "private tours in Tangier",
       "secondary": [
-        "private tours in Tangier",
-        "local guide",
-        "Tarifa",
+        "Rassma Tours",
+        "day trips from Spain",
+        "local guides",
         "ferry",
         "Chefchaouen"
       ]
     },
     {
       "path": "/tours/",
-      "primary": "Tangier tours and day trips",
+      "primary": "Tangier tours",
       "secondary": [
+        "excursions",
         "guided tours in Tangier",
-        "private excursions",
         "tailor-made Tangier tours",
         "local guide",
         "Chefchaouen"
@@ -47,8 +47,9 @@
     },
     {
       "path": "/tours/asilah-day-trip/",
-      "primary": "Asilah day trip from Tangier",
+      "primary": "Asilah day trip",
       "secondary": [
+        "from Tangier",
         "Atlantic coast",
         "ramparts",
         "murals",
@@ -58,8 +59,9 @@
     },
     {
       "path": "/tours/chefchaouen-day-trip/",
-      "primary": "Chefchaouen day trip from Tangier",
+      "primary": "Chefchaouen day trip",
       "secondary": [
+        "from Tangier",
         "blue city",
         "Rif Mountains",
         "medina",
@@ -126,8 +128,8 @@
       "path": "/about/",
       "primary": "local guides in Tangier",
       "secondary": [
-        "private tours",
         "Rassma Tours",
+        "private tours",
         "languages",
         "Morocco",
         "hospitality"
@@ -177,6 +179,28 @@
         "transfer",
         "private guide",
         "medina"
+      ]
+    },
+    {
+      "path": "/day-trips-from-spain/marbella/",
+      "primary": "Tangier day trip from Marbella",
+      "secondary": [
+        "Tarifa",
+        "ferry",
+        "transfer",
+        "private guide",
+        "passport"
+      ]
+    },
+    {
+      "path": "/day-trips-from-spain/malaga/",
+      "primary": "Tangier day trip from Malaga",
+      "secondary": [
+        "Tarifa",
+        "ferry",
+        "transfer",
+        "private guide",
+        "Costa del Sol"
       ]
     },
     {

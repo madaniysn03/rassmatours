@@ -25,6 +25,8 @@ export type HeadData = {
   breadcrumbs?: { name: string; path: string }[]
   /** Versions linguistiques (hreflang). Vide tant qu’une seule langue est publiée. */
   alternates?: { lang: string; path: string }[]
+  /** Type Schema.org de la page (AboutPage, ContactPage, FAQPage…), WebPage par défaut. */
+  pageType?: string
   noindex?: boolean
 }
 
@@ -45,11 +47,18 @@ const fullTitle = (title: string) => (title.includes(SITE_NAME) ? title : `${tit
 const ogImage = (data: HeadData) =>
   data.image ? { src: data.image.src, width: data.image.width, height: data.image.height, alt: data.image.alt } : { ...DEFAULT_OG, alt: 'Tangier bay at dusk' }
 
+const sameAs = [siteConfig.tripadvisorUrl, siteConfig.googleBusinessProfileUrl, ...siteConfig.social.map((s) => s.href)].filter(
+  (u): u is string => Boolean(u),
+)
+
 /** Entité organisation, identique sur toutes les pages (informations vérifiées uniquement). */
 export const organizationNode = () => ({
   '@type': 'TravelAgency',
   '@id': `${siteConfig.url}/#organization`,
   name: siteConfig.brand.name,
+  alternateName: siteConfig.brand.alternateNames[0],
+  description: siteConfig.brand.description,
+  slogan: siteConfig.brand.tagline,
   url: `${siteConfig.url}/`,
   logo: { '@type': 'ImageObject', url: absoluteUrl(siteConfig.brand.logo), width: 986, height: 909 },
   image: absoluteUrl(DEFAULT_OG.src),
@@ -62,7 +71,30 @@ export const organizationNode = () => ({
     { '@type': 'City', name: 'Chefchaouen' },
   ],
   availableLanguage: siteConfig.languages,
-  sameAs: [siteConfig.tripadvisorUrl, ...siteConfig.social.map((s) => s.href)].filter(Boolean),
+  knowsLanguage: siteConfig.languages,
+  knowsAbout: [
+    'Private tours in Tangier',
+    'Tangier day trips from Spain',
+    'Tarifa to Tangier ferry',
+    'Chefchaouen day trips',
+    'Asilah day trips',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'reservations',
+    telephone: siteConfig.contact.phoneE164,
+    email: siteConfig.contact.email,
+    availableLanguage: siteConfig.languages,
+    areaServed: ['MA', 'ES'],
+  },
+  openingHoursSpecification: siteConfig.contact.hoursSpec.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  // sameAs : uniquement des profils réels et vérifiés (site.ts) ; propriété omise tant qu’il n’y en a aucun.
+  ...(sameAs.length ? { sameAs } : {}),
   ...(siteConfig.googleBusinessProfileUrl ? { hasMap: siteConfig.googleBusinessProfileUrl } : {}),
 })
 
@@ -71,6 +103,8 @@ const websiteNode = () => ({
   '@id': `${siteConfig.url}/#website`,
   url: `${siteConfig.url}/`,
   name: siteConfig.brand.name,
+  alternateName: siteConfig.brand.alternateNames,
+  description: siteConfig.brand.description,
   inLanguage: siteConfig.lang,
   publisher: { '@id': `${siteConfig.url}/#organization` },
 })
@@ -78,7 +112,7 @@ const websiteNode = () => ({
 const webPageNode = (data: HeadData) => {
   const img = ogImage(data)
   return {
-    '@type': 'WebPage',
+    '@type': data.pageType ?? 'WebPage',
     '@id': `${absoluteUrl(data.path)}#webpage`,
     url: absoluteUrl(data.path),
     name: fullTitle(data.title),

@@ -16,7 +16,7 @@ const dayTripTours = ['tangier-walking-tour', 'cap-spartel-hercules-caves', 'tan
 
 export function SpainDayTrips() {
   useHead({
-    title: 'Tangier Day Trip from Spain: Ferry & Guide',
+    title: 'Tangier Day Trip from Spain with a Private Guide',
     description:
       'Plan a Tangier day trip from Spain: ferries from Tarifa and Algeciras, road times from Marbella, Malaga and Seville, and a private guide waiting at the port.',
     path: '/day-trips-from-spain/',
@@ -28,8 +28,9 @@ export function SpainDayTrips() {
     ],
   })
 
-  const withPage = spainCities.filter((c) => c.hasPage)
-  const sections = spainCities.filter((c) => !c.hasPage)
+  // Ports de départ (pages dédiées) puis villes sans ferry (section ; lien vers la page quand elle existe).
+  const withPage = spainCities.filter((c) => c.hasPage && c.kind !== 'drive-to-ferry')
+  const sections = spainCities.filter((c) => c.kind === 'drive-to-ferry')
 
   return (
     <>
@@ -58,7 +59,7 @@ export function SpainDayTrips() {
                 'We meet you at the exit of the port in Tangier: no taxi to find, no office to reach.',
                 'Every tour is private and planned around your sailings, in English, French, Spanish or Arabic.',
                 'We help you choose the crossings and buy the ferry tickets if you wish, and we walk you back for the return.',
-                'Our service starts in Tangier. The Spanish leg, road and ferry, is yours to arrange; this guide tells you how.',
+                'Staying on the Costa del Sol? On request we arrange a private transfer from your accommodation to the port and back, with transport partners in southern Spain.',
               ].map((p) => (
                 <li key={p} className="flex items-start gap-3 text-[15px] text-ink-soft">
                   <CheckIcon size={18} className="mt-0.5 shrink-0 text-brass" />
@@ -115,7 +116,7 @@ export function SpainDayTrips() {
           <SectionHeading
             eyebrow="Further along the coast"
             title={<span id="cities-title">From Marbella, Malaga and Seville</span>}
-            text="No ferry leaves from these cities: the day trip means driving to Tarifa first. Here is what is realistic from each."
+            text="No ferry leaves from these cities: the day trip means the road to Tarifa first, by car or with a private transfer we arrange. Here is what is realistic from each."
           />
           <div className="mt-12 space-y-12">
             {sections.map((c) => (
@@ -125,6 +126,8 @@ export function SpainDayTrips() {
                   <p className="mt-3 text-lg text-ink-soft" style={{ fontWeight: 300 }}>
                     {c.summary}
                   </p>
+                  {/* Ville avec page dédiée : résumé + lien, le détail reste sur sa page (pas de contenu dupliqué). */}
+                  {!c.hasPage && (
                   <ol className="mt-6 space-y-3">
                     {c.logistics.map((l, i) => (
                       <li key={l} className="flex items-start gap-3 text-[15px] text-ink-soft">
@@ -133,9 +136,18 @@ export function SpainDayTrips() {
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-5 text-[15px] text-ink" style={{ fontWeight: 300 }}>
-                    {c.verdict}
-                  </p>
+                  )}
+                  {!c.hasPage && (
+                    <p className="mt-5 text-[15px] text-ink" style={{ fontWeight: 300 }}>
+                      {c.verdict}
+                    </p>
+                  )}
+                  {c.hasPage && (
+                    <Link to={`/day-trips-from-spain/${c.slug}/`} className="link-line mt-5 text-ink">
+                      Tangier day trip from {c.name}, step by step
+                      <ArrowRightIcon size={14} />
+                    </Link>
+                  )}
                 </div>
                 <dl className="grid gap-4 self-start rounded-2xl bg-paper p-6 ring-1 ring-line lg:col-span-5">
                   {c.timing.map((t) => (

@@ -38,6 +38,7 @@ export function About() {
     description:
       'Rassma Tours is a team of local guides in Tangier, offering private, personalised tours of the city and northern Morocco in English, French, Spanish and Arabic.',
     path: '/about/',
+    pageType: 'AboutPage',
     image: images.kasbahWalls,
     preload: { image: images.kasbahWalls },
     breadcrumbs: [
@@ -50,7 +51,7 @@ export function About() {
     <>
       <PageHero
         image={images.kasbahWalls}
-        eyebrow="About us"
+        lead="About Rassma Tours"
         height="short"
         title={
           <>

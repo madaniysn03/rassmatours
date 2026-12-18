@@ -24,9 +24,9 @@ const filters: { value: Filter; label: string }[] = [
 
 export function Tours() {
   useHead({
-    title: 'Tangier Tours & Day Trips with a Local Guide',
+    title: 'Tangier Tours & Excursions with Local Guides',
     description:
-      'Tangier tours and day trips, all private and led by local guides: medina walking tour, Cap Spartel and Caves of Hercules, food tour, Asilah, Chefchaouen.',
+      'Tangier tours and excursions, all private and led by local guides: medina walking tour, Cap Spartel and Caves of Hercules, food tour, Asilah, Chefchaouen.',
     path: '/tours/',
     image: images.grandSoccoGate,
     preload: { image: images.grandSoccoGate },

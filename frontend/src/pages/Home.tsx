@@ -45,9 +45,9 @@ const pillars = [
 
 export function Home() {
   useHead({
-    title: 'Tangier Day Trips from Spain & Private Tours',
+    title: 'Rassma Tours | Private Tours in Tangier, Morocco',
     description:
-      'Tangier day trips from Spain and private tours with local guides: we meet you at the ferry port for the medina, Cap Spartel, a food tour, Asilah or Chefchaouen.',
+      'Rassma Tours: private tours in Tangier and northern Morocco with local guides and a private car, plus day trips from Spain met at the ferry port.',
     path: '/',
     image: images.heroTangierBay,
     preload: { image: images.heroTangierBay, portrait: images.heroTangierBayPortrait },
@@ -60,13 +60,13 @@ export function Home() {
         imagePortrait={images.heroTangierBayPortrait}
         eyebrow={siteConfig.brand.tagline}
         height="tall"
-        lead="Tangier day trips from Spain & private tours"
+        lead="Rassma Tours · Private tours in Tangier & day trips from Spain"
         title={
           <>
             Enjoy Tangier and Morocco in a <em className="font-display-italic">relaxed</em>, easy and comfortable way.
           </>
         }
-        text="Rassma Tours is a local tour company based in Tangier, Morocco. We provide the best possible service and tours. Our guides are attentively selected, our transport is modern and air conditioned, our drivers are caring and professional and, most importantly, our tours are 100% private and stress free."
+        text="Rassma Tours is a travel agency based in Tangier, Morocco. Friendly local guides, a private air-conditioned car with a caring driver, help with your ferry from Spain, and tours that are 100% private and stress free."
       >
         <Button to="/tours/" variant="light" size="lg" data-cta="hero_explore_tours">
           Explore our tours
@@ -188,7 +188,7 @@ export function Home() {
           </div>
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {spainCities
-              .filter((c) => c.hasPage)
+              .filter((c) => c.hasPage && c.kind !== 'drive-to-ferry')
               .map((c, i) => (
                 <Link
                   key={c.slug}

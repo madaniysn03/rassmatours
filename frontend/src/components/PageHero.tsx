@@ -39,6 +39,7 @@ export function PageHero({ image, imagePortrait, eyebrow, lead, title, text, chi
         )}
         <h1 className={`enter max-w-4xl ${height === 'tall' ? 'display-xl' : 'display-lg'}`} style={{ '--enter-delay': '160ms' } as React.CSSProperties}>
           {lead && <span className="eyebrow-plain mb-5 block font-sans !text-ivory/80">{lead}</span>}
+          {lead && ' '}
           {title}
         </h1>
         {text && (

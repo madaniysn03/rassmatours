@@ -20,6 +20,7 @@ export function Blog() {
     path: '/blog/',
     image: images.alleyToTheSea,
     preload: { image: images.alleyToTheSea },
+    pageType: 'CollectionPage',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Blog', path: '/blog/' },
