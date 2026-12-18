@@ -5,10 +5,13 @@
  * - GET  gallery (manifest ou null) · POST gallery/init { items } (première initialisation depuis la galerie du site)
  *   POST gallery (multipart file, small, alt, row, width, height) · PUT gallery { items } (ordre, rangée, alt)
  *   DELETE gallery/:id
+ * - GET  blog · POST blog · PUT blog/:id · DELETE blog/:id · POST blog/image (multipart file, small, width, height)
+ * - GET  site-rebuild (état) · POST site-rebuild (reconstruire le site maintenant)
  */
 import { Hono } from 'hono'
 import { adminConfigured, checkPassword, clearCookie, isAdmin, requireAdmin, sessionCookie } from '../auth.ts'
-import { gallery, isSafeId, messages, newId, type GalleryManifest, type ManifestItem } from '../storage.ts'
+import { blog, gallery, isSafeId, messages, newId, type GalleryManifest, type ManifestItem } from '../storage.ts'
+import { buildPost, rebuildState, removePost, scheduleRebuild, type PostInput } from '../blog.ts'
 
 const MAX_BYTES = 3_000_000
 const TYPES = new Set(['image/webp', 'image/jpeg'])
@@ -166,6 +169,65 @@ secured.delete('/gallery/:id', async (c) => {
   await gallery.writeManifest(manifest)
   if (item.source === 'upload') await Promise.all([gallery.removeImage(id), gallery.removeImage(`${id}-small`)])
   return c.json({ manifest })
+})
+
+// --- Blog ----------------------------------------------------------------------------------------
+
+secured.get('/blog', async (c) => c.json({ posts: await blog.list(), rebuild: rebuildState() }))
+
+secured.post('/blog', async (c) => {
+  const body = (await c.req.json().catch(() => null)) as PostInput | null
+  if (!body) return c.json({ error: 'Invalid JSON' }, 400)
+  const result = await buildPost(body, null)
+  if ('error' in result) return c.json(result, 400)
+  await blog.save(result.post)
+  if (result.post.status === 'published') scheduleRebuild()
+  return c.json({ post: result.post, rebuild: rebuildState() }, 201)
+})
+
+secured.put('/blog/:id', async (c) => {
+  const current = await blog.get(c.req.param('id'))
+  if (!current) return c.json({ error: 'Not found' }, 404)
+  const body = (await c.req.json().catch(() => null)) as PostInput | null
+  if (!body) return c.json({ error: 'Invalid JSON' }, 400)
+  const result = await buildPost(body, current)
+  if ('error' in result) return c.json(result, 400)
+  await blog.save(result.post)
+  // Le site public change si l'article était ou devient publié.
+  if (current.status === 'published' || result.post.status === 'published') scheduleRebuild()
+  return c.json({ post: result.post, rebuild: rebuildState() })
+})
+
+secured.delete('/blog/:id', async (c) => {
+  const current = await blog.get(c.req.param('id'))
+  if (!current) return c.json({ error: 'Not found' }, 404)
+  await removePost(current)
+  if (current.status === 'published') scheduleRebuild()
+  return c.json({ ok: true, rebuild: rebuildState() })
+})
+
+secured.post('/blog/image', async (c) => {
+  const form = await c.req.formData().catch(() => null)
+  const file = form?.get('file')
+  const small = form?.get('small')
+  if (!(file instanceof File) || !(small instanceof File)) return c.json({ error: 'Missing image' }, 400)
+  if (!TYPES.has(file.type) || !TYPES.has(small.type)) return c.json({ error: 'Images must be WebP or JPEG' }, 415)
+  if (file.size > MAX_BYTES || small.size > MAX_BYTES) return c.json({ error: 'Image too large' }, 413)
+  const width = Math.round(Number(form!.get('width')))
+  const height = Math.round(Number(form!.get('height')))
+  if (!(width > 0 && height > 0 && width <= 4000 && height <= 4000)) return c.json({ error: 'Invalid dimensions' }, 400)
+  const key = `blog-${newId()}`
+  await gallery.putImage(key, new Uint8Array(await file.arrayBuffer()), file.type)
+  await gallery.putImage(`${key}-small`, new Uint8Array(await small.arrayBuffer()), small.type)
+  return c.json({ src: `/api/gallery-image/${key}`, small: `/api/gallery-image/${key}-small`, width, height }, 201)
+})
+
+secured.get('/site-rebuild', (c) => c.json({ rebuild: rebuildState() }))
+
+secured.post('/site-rebuild', (c) => {
+  if (!rebuildState().configured) return c.json({ error: 'Automatic rebuild is not set up (SITE_REBUILD_URL)' }, 409)
+  scheduleRebuild(true)
+  return c.json({ rebuild: rebuildState() })
 })
 
 adminRoutes.route('/', secured)

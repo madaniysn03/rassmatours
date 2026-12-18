@@ -62,7 +62,7 @@ export function Header() {
           <nav aria-label="Main navigation" className="hidden lg:block">
             <ul className="flex items-center gap-6 xl:gap-9">
               {siteConfig.nav.map((item) => (
-                <li key={item.href}>
+                <li key={item.href} className={'wideOnly' in item && item.wideOnly ? 'hidden xl:list-item' : undefined}>
                   <NavLink
                     to={item.href}
                     className={({ isActive }) =>

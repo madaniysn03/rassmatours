@@ -56,6 +56,7 @@ export const siteConfig = {
     { label: 'From Spain', href: '/day-trips-from-spain/' },
     { label: 'Destinations', href: '/destinations/' },
     { label: 'About', href: '/about/' },
+    { label: 'Blog', href: '/blog/', wideOnly: true }, // barre du haut : écrans larges seulement (menu mobile et pied de page : toujours)
     { label: 'FAQ', href: '/faq/' },
     { label: 'Contact', href: '/contact/' },
   ],

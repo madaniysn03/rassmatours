@@ -3,7 +3,8 @@
  * - **PostgreSQL** si DATABASE_URL est défini (production, base dans un service séparé) ;
  * - **fichiers** dans DATA_DIR sinon (développement, petit serveur sans base).
  *
- * Données : messages du formulaire de contact, galerie de la page Tours (manifeste), photos envoyées depuis l'admin.
+ * Données : messages du formulaire de contact, galerie de la page Tours (manifeste), photos envoyées depuis l'admin,
+ * articles du blog.
  */
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -39,6 +40,30 @@ export type ManifestItem = {
 
 export type GalleryManifest = { version: 1; updatedAt: string; items: ManifestItem[] }
 
+/** Couverture d'un article : une photo du site (clé du catalogue frontend/src/data/images.ts) ou une photo envoyée. */
+export type BlogCover =
+  | { kind: 'site'; key: string }
+  | { kind: 'upload'; src: string; small: string; width: number; height: number; alt: string }
+
+export type BlogPost = {
+  id: string
+  slug: string
+  title: string
+  /** Titre pour Google (balise <title>), sans la marque ; vide = titre de l'article. */
+  metaTitle: string
+  /** Description pour Google et résumé sur la liste du blog. */
+  description: string
+  cover: BlogCover | null
+  /** Texte de l'article en Markdown simple (titres ##, listes, gras, liens, images). */
+  body: string
+  /** Circuits mis en avant en fin d'article (slugs de frontend/src/data/tours.ts). */
+  relatedTours: string[]
+  status: 'draft' | 'published'
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
 type Store = {
   init(): Promise<void>
   close(): Promise<void>
@@ -55,7 +80,21 @@ type Store = {
     getImage(key: string): Promise<{ data: Uint8Array; contentType: string } | null>
     removeImage(key: string): Promise<void>
   }
+  blog: {
+    list(): Promise<BlogPost[]>
+    get(id: string): Promise<BlogPost | null>
+    save(p: BlogPost): Promise<void>
+    remove(id: string): Promise<void>
+  }
+  /** Drapeaux persistants (ex. articles d'exemple déjà ajoutés une fois). */
+  flags: {
+    get(key: string): Promise<string | null>
+    set(key: string, value: string): Promise<void>
+  }
 }
+
+const byPublishedDesc = (a: BlogPost, b: BlogPost) =>
+  (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt)
 
 export const newId = () => `${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`
 
@@ -64,11 +103,18 @@ export const isSafeId = (id: string) => /^[a-z0-9-]{1,80}$/.test(id)
 
 // --- Fichiers ------------------------------------------------------------------------------------
 //   <DATA_DIR>/inquiries/<id>.json · <DATA_DIR>/gallery/manifest.json · <DATA_DIR>/gallery/images/<key>[.json]
+//   <DATA_DIR>/blog/<id>.json · <DATA_DIR>/flags.json
 // Écritures atomiques (fichier temporaire puis renommage).
 
 function fileStore(dataDir: string): Store {
-  const dirs = { inquiries: join(dataDir, 'inquiries'), gallery: join(dataDir, 'gallery'), images: join(dataDir, 'gallery', 'images') }
+  const dirs = {
+    inquiries: join(dataDir, 'inquiries'),
+    gallery: join(dataDir, 'gallery'),
+    images: join(dataDir, 'gallery', 'images'),
+    blog: join(dataDir, 'blog'),
+  }
   const manifestFile = join(dirs.gallery, 'manifest.json')
+  const flagsFile = join(dataDir, 'flags.json')
   const writeAtomic = async (file: string, data: string | Uint8Array) => {
     const tmp = `${file}.${randomBytes(4).toString('hex')}.tmp`
     await writeFile(tmp, data)
@@ -121,6 +167,26 @@ function fileStore(dataDir: string): Store {
         await Promise.all([rm(join(dirs.images, key), { force: true }), rm(join(dirs.images, `${key}.json`), { force: true })])
       },
     },
+    blog: {
+      async list() {
+        const files = (await readdir(dirs.blog)).filter((f) => f.endsWith('.json'))
+        const items = await Promise.all(files.map((f) => readJson<BlogPost>(join(dirs.blog, f))))
+        return items.filter((p): p is BlogPost => p !== null).sort(byPublishedDesc)
+      },
+      get: async (id) => (isSafeId(id) ? readJson<BlogPost>(join(dirs.blog, `${id}.json`)) : null),
+      save: (p) => writeAtomic(join(dirs.blog, `${p.id}.json`), JSON.stringify(p, null, 2)),
+      async remove(id) {
+        if (isSafeId(id)) await rm(join(dirs.blog, `${id}.json`), { force: true })
+      },
+    },
+    flags: {
+      get: async (key) => (await readJson<Record<string, string>>(flagsFile))?.[key] ?? null,
+      async set(key, value) {
+        const flags = (await readJson<Record<string, string>>(flagsFile)) ?? {}
+        flags[key] = value
+        await writeAtomic(flagsFile, JSON.stringify(flags, null, 2))
+      },
+    },
   }
 }
 
@@ -143,6 +209,17 @@ CREATE TABLE IF NOT EXISTS gallery_images (
   content_type text NOT NULL,
   data         bytea NOT NULL,
   created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS blog_posts (
+  id           text PRIMARY KEY,
+  slug         text NOT NULL UNIQUE,
+  published_at timestamptz,
+  created_at   timestamptz NOT NULL,
+  data         jsonb NOT NULL
+);
+CREATE TABLE IF NOT EXISTS app_flags (
+  key   text PRIMARY KEY,
+  value text NOT NULL
 );`
 
 function postgresStore(connectionString: string): Store {
@@ -211,6 +288,36 @@ function postgresStore(connectionString: string): Store {
         if (isSafeId(key)) await pool.query('DELETE FROM gallery_images WHERE key = $1', [key])
       },
     },
+    blog: {
+      async list() {
+        const { rows } = await pool.query<{ data: BlogPost }>('SELECT data FROM blog_posts ORDER BY COALESCE(published_at, created_at) DESC')
+        return rows.map((r) => r.data)
+      },
+      async get(id) {
+        if (!isSafeId(id)) return null
+        const { rows } = await pool.query<{ data: BlogPost }>('SELECT data FROM blog_posts WHERE id = $1', [id])
+        return rows[0]?.data ?? null
+      },
+      async save(p) {
+        await pool.query(
+          `INSERT INTO blog_posts (id, slug, published_at, created_at, data) VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (id) DO UPDATE SET slug = EXCLUDED.slug, published_at = EXCLUDED.published_at, data = EXCLUDED.data`,
+          [p.id, p.slug, p.publishedAt, p.createdAt, p],
+        )
+      },
+      async remove(id) {
+        if (isSafeId(id)) await pool.query('DELETE FROM blog_posts WHERE id = $1', [id])
+      },
+    },
+    flags: {
+      async get(key) {
+        const { rows } = await pool.query<{ value: string }>('SELECT value FROM app_flags WHERE key = $1', [key])
+        return rows[0]?.value ?? null
+      },
+      async set(key, value) {
+        await pool.query('INSERT INTO app_flags (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value', [key, value])
+      },
+    },
   }
 }
 
@@ -221,3 +328,5 @@ export const initStorage = () => store.init()
 export const closeStorage = () => store.close()
 export const messages = store.messages
 export const gallery = store.gallery
+export const blog = store.blog
+export const flags = store.flags

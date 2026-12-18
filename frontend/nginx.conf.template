@@ -60,6 +60,19 @@ server {
     try_files $uri $uri/ =404;
   }
 
+  # Blog : un article publié depuis le dernier build n'a pas encore sa page prérendue ; la page générique le charge
+  # depuis l'API (le site est reconstruit automatiquement ensuite, voir docs/blog.md). Adresse inconnue : la page
+  # générique affiche « introuvable » en noindex.
+  location ~ ^/blog/[a-z0-9-]+$ {
+    return 301 $uri/$is_args$args;
+  }
+  location ~ ^/blog/[a-z0-9-]+/$ {
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    try_files $uri $uri/ /blog/article-fallback.html;
+  }
+
   # Pages prérendues : /tours -> 301 /tours/ (dossier), /tours/ -> tours/index.html, sinon vraie 404.
   location / {
     add_header Cache-Control "no-cache";

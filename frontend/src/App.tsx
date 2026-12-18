@@ -14,6 +14,8 @@ import { Privacy } from './pages/Privacy'
 import { FaqPage } from './pages/FaqPage'
 import { NotFound } from './pages/NotFound'
 import { Admin } from './pages/Admin'
+import { Blog } from './pages/Blog'
+import { BlogArticle } from './pages/BlogArticle'
 
 /** Redirection client des anciennes URL /experiences/* (les hébergeurs font la même chose en 301). */
 function LegacyTourRedirect() {
@@ -39,6 +41,8 @@ export default function App() {
         <Route path="tangier-ferry-guide" element={<FerryGuide />} />
         <Route path="about" element={<About />} />
         <Route path="faq" element={<FaqPage />} />
+        <Route path="blog" element={<Blog />} />
+        <Route path="blog/:slug" element={<BlogArticle />} />
         <Route path="contact" element={<Contact />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="experiences" element={<Navigate to="/tours/" replace />} />

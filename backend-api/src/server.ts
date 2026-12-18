@@ -1,6 +1,7 @@
 /**
  * Serveur de l'API Rassma Tours (Node.js + Hono).
  *   /api/inquiry, /api/gallery, /api/gallery-image/:key   public
+ *   /api/blog, /api/blog/:slug                            public (articles publiés)
  *   /api/admin/*                                          admin (session)
  *   le reste                                              site statique si FRONTEND_DIR est défini
  */
@@ -15,8 +16,10 @@ import { closeStorage, initStorage, storageKind } from './storage.ts'
 import { publicRoutes } from './routes/public.ts'
 import { adminRoutes } from './routes/admin.ts'
 import { createStaticHandler } from './static.ts'
+import { seedBlog } from './blog.ts'
 
 await initStorage()
+await seedBlog()
 
 const app = new Hono()
 

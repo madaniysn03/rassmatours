@@ -121,6 +121,67 @@
   .note {
     @apply text-xs leading-relaxed text-ink-mute;
   }
+
+  /* Texte des articles du blog (Markdown rendu par src/lib/markdown.tsx). */
+  .prose-article {
+    @apply text-[17px] leading-[1.8] text-ink-soft sm:text-[18px];
+    font-weight: 300;
+  }
+  .prose-article > * + * {
+    @apply mt-6;
+  }
+  .prose-article .lead {
+    @apply border-b border-line pb-8 text-ink;
+  }
+  .prose-article h2 {
+    @apply mt-14 text-[2rem] leading-[1.12] text-ink sm:text-[2.35rem];
+  }
+  .prose-article h3 {
+    @apply mt-10 text-[1.6rem] leading-tight text-ink;
+  }
+  .prose-article h2 + *,
+  .prose-article h3 + * {
+    @apply mt-4;
+  }
+  .prose-article strong {
+    @apply font-medium text-ink;
+  }
+  .prose-article a {
+    @apply text-ink underline decoration-brass decoration-1 underline-offset-4 transition-colors hover:text-clay-deep hover:decoration-clay;
+  }
+  .prose-article ul,
+  .prose-article ol {
+    @apply space-y-2.5 pl-6;
+  }
+  .prose-article ul {
+    list-style: none;
+  }
+  .prose-article ul > li {
+    @apply relative;
+  }
+  .prose-article ul > li::before {
+    content: "";
+    @apply absolute -left-5 top-[0.8em] h-1.5 w-1.5 rounded-full bg-brass;
+  }
+  .prose-article ol {
+    @apply list-decimal;
+  }
+  .prose-article ol > li::marker {
+    @apply font-display text-brass;
+  }
+  .prose-article blockquote {
+    @apply border-l-2 border-brass pl-6 font-display text-[1.5rem] leading-snug text-ink;
+    font-weight: 400;
+  }
+  .prose-article hr {
+    @apply my-12 border-line;
+  }
+  .prose-article figure img {
+    @apply h-auto w-full rounded-2xl bg-sand;
+  }
+  .prose-article figcaption {
+    @apply mt-3 text-sm text-ink-mute;
+  }
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-midnight focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ivory;
   }

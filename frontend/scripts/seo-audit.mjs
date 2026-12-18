@@ -21,6 +21,7 @@ const routes = new Set(pages.map(toRoute))
 const titles = new Map()
 const descs = new Map()
 const issues = []
+const warnings = []
 let totalLinks = 0
 let badLinks = 0
 let imgs = 0
@@ -61,7 +62,8 @@ for (const p of pages) {
     const ok = routes.has(l) || routes.has(`${l}/`) || routes.has(l.replace(/\/$/, ''))
     if (!ok) {
       badLinks++
-      issues.push(`${route}: link to missing route ${l}`)
+      // Lien écrit dans un article du blog (admin) : signalé sans bloquer la mise en ligne du site.
+      ;(/^\/blog\/[^/]+\/$/.test(route) ? warnings : issues).push(`${route}: link to missing route ${l}`)
     } else if (!l.endsWith('/')) {
       issues.push(`${route}: internal link without trailing slash ${l}`)
     }
@@ -110,5 +112,6 @@ for (const u of sitemapUrls) {
 if (canonicalOrigins.size > 1) issues.push(`canonicals use several origins: ${[...canonicalOrigins].join(', ')}`)
 
 console.log(`\n${pages.length} pages, ${sitemapUrls.length} sitemap URLs, ${totalLinks} internal links (${badLinks} broken), ${imgs} img tags (${noAlt} without alt, ${noDims} without width/height)`)
+if (warnings.length) console.log(`WARNINGS (${warnings.length}, blog articles to fix in /admin/):\n${warnings.join('\n')}`)
 console.log(issues.length ? `ISSUES (${issues.length}):\n${issues.join('\n')}` : 'No issues')
 process.exitCode = issues.length ? 1 : 0

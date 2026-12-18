@@ -139,6 +139,58 @@ test('gallery', async () => {
   assert.equal((await (await api('/api/gallery')).json()).items.length, 2)
 })
 
+test('blog', async () => {
+  const send = (path, method, body) => admin(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  // Articles d'exemple ajoutés en brouillon au premier démarrage : rien de public.
+  const { posts: seeded } = await (await api('/api/admin/blog')).json()
+  assert.equal(seeded.length, 2)
+  assert.ok(seeded.every((p) => p.status === 'draft'))
+  assert.deepEqual((await (await api('/api/blog')).json()).posts, [])
+  assert.equal((await api(`/api/blog/${seeded[0].slug}`)).status, 404, 'drafts are not public')
+
+  assert.equal((await send('/api/admin/blog', 'POST', { title: 'X', slug: 'Bad Slug' })).status, 400)
+  assert.equal((await send('/api/admin/blog', 'POST', { title: 'X', slug: seeded[0].slug })).status, 400, 'slug must be unique')
+  assert.equal((await send('/api/admin/blog', 'POST', { title: 'Short', slug: 'short', status: 'published' })).status, 400, 'publishing needs text')
+  assert.equal((await send('/api/admin/blog', 'POST', { title: 'X', slug: 'x', cover: { kind: 'upload', src: '/etc/passwd', small: '/x', width: 1, height: 1 } })).status, 400)
+
+  const created = await send('/api/admin/blog', 'POST', {
+    title: 'A new article',
+    slug: 'a-new-article',
+    description: 'A description that is long enough for Google to show in results.',
+    body: 'Hello **world**. '.repeat(30),
+    relatedTours: ['tangier-walking-tour', '../bad'],
+    cover: { kind: 'site', key: 'medinaLane' },
+  })
+  assert.equal(created.status, 201)
+  const { post } = await created.json()
+  assert.deepEqual(post.relatedTours, ['tangier-walking-tour'])
+  assert.equal(post.publishedAt, null)
+
+  const published = await (await send(`/api/admin/blog/${post.id}`, 'PUT', { status: 'published' })).json()
+  assert.ok(published.post.publishedAt)
+  const list = (await (await api('/api/blog')).json()).posts
+  assert.deepEqual(list.map((p) => p.slug), ['a-new-article'])
+  assert.equal(list[0].body, undefined, 'the list has no article text')
+  const one = await (await api('/api/blog/a-new-article')).json()
+  assert.match(one.post.body, /Hello/)
+
+  // Photo d'article : supprimée avec l'article.
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
+  const form = new FormData()
+  form.set('file', new Blob([jpg], { type: 'image/jpeg' }), 'p.jpg')
+  form.set('small', new Blob([jpg], { type: 'image/jpeg' }), 'p-small.jpg')
+  form.set('width', '1200')
+  form.set('height', '800')
+  const up = await (await admin('/api/admin/blog/image', { method: 'POST', body: form })).json()
+  assert.equal((await api(up.src)).status, 200)
+  await send(`/api/admin/blog/${post.id}`, 'PUT', { cover: { kind: 'upload', ...up, alt: 'A photo' } })
+
+  assert.equal((await admin(`/api/admin/blog/${post.id}`, { method: 'DELETE' })).status, 200)
+  assert.equal((await api('/api/blog/a-new-article')).status, 404)
+  assert.equal((await api(up.src)).status, 404, 'uploaded cover deleted with the article')
+  assert.equal((await admin('/api/admin/site-rebuild', { method: 'POST' })).status, 409, 'rebuild not configured')
+})
+
 test('contact form rate limit', async () => {
   const send = () => api('/api/inquiry', json({ name: 'Guest', email: 'g@example.com' }))
   const statuses = []

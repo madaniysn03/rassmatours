@@ -20,7 +20,10 @@ ARG VITE_NOINDEX=
 ARG VITE_INQUIRY_ENDPOINT=
 # Adresse publique de l'API (ex. https://api.rassmatours.com). Vide : /api/ sur le même domaine (relayé par nginx).
 ARG VITE_API_URL=
+# API d'où le prérendu lit les articles du blog (vide : VITE_API_URL). Elle doit répondre pendant le build.
+ARG BLOG_API_URL=
 ENV VITE_SITE_URL=$VITE_SITE_URL \
+    BLOG_API_URL=$BLOG_API_URL \
     VITE_GA4_ID=$VITE_GA4_ID \
     VITE_NOINDEX=$VITE_NOINDEX \
     VITE_INQUIRY_ENDPOINT=$VITE_INQUIRY_ENDPOINT \

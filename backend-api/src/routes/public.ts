@@ -2,12 +2,15 @@
  * Routes publiques :
  * - POST /api/inquiry              demande du formulaire de contact (champ piège `company`, limite par IP)
  * - GET  /api/gallery              galerie de la page Tours (items vides : le site garde sa galerie par défaut)
- * - GET  /api/gallery-image/:key   photo envoyée depuis l'admin
+ * - GET  /api/gallery-image/:key   photo envoyée depuis l'admin (galerie et blog)
+ * - GET  /api/blog                 articles publiés, du plus récent au plus ancien (sans le texte)
+ * - GET  /api/blog/:slug           un article publié, avec son texte
  */
 import { Hono, type Context } from 'hono'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { config } from '../config.ts'
-import { gallery, messages, newId, type StoredInquiry } from '../storage.ts'
+import { blog, gallery, messages, newId, type StoredInquiry } from '../storage.ts'
+import { summary } from '../blog.ts'
 
 const LIMITS: Record<string, number> = { name: 120, email: 200, phone: 40, tour: 200, date: 20, travelers: 4, message: 2000 }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -82,4 +85,18 @@ publicRoutes.get('/gallery-image/:key', async (c) => {
     // Chaque envoi reçoit un identifiant neuf : le fichier ne change jamais à cette adresse.
     'Cache-Control': 'public, max-age=31536000, immutable',
   })
+})
+
+publicRoutes.get('/blog', async (c) => {
+  const posts = (await blog.list()).filter((p) => p.status === 'published').map(summary)
+  c.header('Cache-Control', 'public, max-age=60')
+  return c.json({ posts })
+})
+
+publicRoutes.get('/blog/:slug', async (c) => {
+  const slug = c.req.param('slug')
+  const post = (await blog.list()).find((p) => p.slug === slug && p.status === 'published')
+  if (!post) return c.json({ error: 'Not found' }, 404)
+  c.header('Cache-Control', 'public, max-age=60')
+  return c.json({ post: { ...summary(post), body: post.body } })
 })

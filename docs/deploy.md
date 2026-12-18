@@ -26,7 +26,11 @@ Projet **rassmatours**, environnement **production**, trois services séparés :
 - **Build args du frontend** (Dokploy > frontend > Environment > Build-time) : `VITE_SITE_URL=https://rassmatours.com`,
   `VITE_API_URL=https://api.rassmatours.com`, `VITE_GA4_ID` (vide pour l'instant). Les modifier demande un Redeploy.
 - **Certificats** : Let's Encrypt via Traefik ; DNS chez Cloudflare (proxy actif), SSL Cloudflare en « Full » ou « Full (strict) ».
-- **Tables** créées automatiquement au démarrage de l'API : `inquiries`, `gallery_manifest`, `gallery_images`.
+- **Tables** créées automatiquement au démarrage de l'API : `inquiries`, `gallery_manifest`, `gallery_images`,
+  `blog_posts`, `app_flags`.
+- **Blog** : le build du `frontend` lit les articles publiés sur `https://api.rassmatours.com` ; l'API doit donc être en
+  ligne (et à jour) pendant ce build, sinon il échoue. Déployer `backend-api` avant `frontend`. Reconstruction
+  automatique du site après une publication : variables `SITE_REBUILD_*` du backend, voir [blog.md](blog.md).
 - **Mettre à jour le site** : pousser sur `main`, puis Dokploy > service > **Deploy** (pas de déploiement automatique :
   le dépôt est branché en « Git » sans webhook ; pour l'automatiser, copier l'URL de webhook du service dans
   GitHub > Settings > Webhooks).

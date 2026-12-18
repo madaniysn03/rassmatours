@@ -5,17 +5,24 @@ import { adminApi, ApiError, prepareImage, type AdminMessage } from '../lib/admi
 import type { ManifestItem } from '../lib/gallery-manifest'
 import { useHead } from '../lib/head'
 import { apiUrl } from '../lib/api'
+import { AdminBlog } from './AdminBlog'
 
 type Session = 'loading' | 'signed-out' | 'signed-in' | 'unavailable' | 'not-configured'
+type Tab = 'messages' | 'gallery' | 'blog'
+const TABS: { id: Tab; label: string; title: string }[] = [
+  { id: 'messages', label: 'Messages', title: 'Contact messages' },
+  { id: 'gallery', label: 'Gallery', title: 'Tours gallery' },
+  { id: 'blog', label: 'Blog', title: 'Blog articles' },
+]
 
 /**
- * Espace d'administration (/admin/, noindex) : messages du formulaire de contact et galerie de la page Tours.
+ * Espace d'administration (/admin/, noindex) : messages du formulaire de contact, galerie de la page Tours, blog.
  * Tout se passe côté navigateur ; le HTML prérendu n'est qu'un écran de chargement.
  */
 export function Admin() {
   useHead({ title: 'Admin', description: 'Rassma Tours administration.', path: '/admin/', noindex: true })
   const [session, setSession] = useState<Session>('loading')
-  const [tab, setTab] = useState<'messages' | 'gallery'>('messages')
+  const [tab, setTab] = useState<Tab>('messages')
 
   const refreshSession = useCallback(() => {
     adminApi
@@ -50,7 +57,7 @@ export function Admin() {
       </header>
 
       <main className="wrap py-10 lg:py-14">
-        <h1 className="display-sm">{session === 'signed-in' ? (tab === 'messages' ? 'Contact messages' : 'Tours gallery') : 'Rassma Tours admin'}</h1>
+        <h1 className="display-sm">{session === 'signed-in' ? TABS.find((t) => t.id === tab)!.title : 'Rassma Tours admin'}</h1>
 
         {session === 'loading' && <p className="mt-6 text-ink-soft">Loading…</p>}
         {session === 'unavailable' && (
@@ -62,19 +69,23 @@ export function Admin() {
         {session === 'signed-in' && (
           <>
             <nav className="mt-6 flex gap-2" aria-label="Admin sections">
-              {(['messages', 'gallery'] as const).map((t) => (
+              {TABS.map(({ id, label }) => (
                 <button
-                  key={t}
+                  key={id}
                   type="button"
-                  onClick={() => setTab(t)}
-                  aria-current={tab === t ? 'page' : undefined}
-                  className={`rounded-full px-5 py-2 text-[13px] font-medium uppercase tracking-[0.14em] ring-1 transition-colors ${tab === t ? 'bg-midnight text-ivory ring-midnight' : 'text-ink ring-line hover:bg-ink/5'}`}
+                  onClick={() => setTab(id)}
+                  aria-current={tab === id ? 'page' : undefined}
+                  className={`rounded-full px-5 py-2 text-[13px] font-medium uppercase tracking-[0.14em] ring-1 transition-colors ${tab === id ? 'bg-midnight text-ivory ring-midnight' : 'text-ink ring-line hover:bg-ink/5'}`}
                 >
-                  {t === 'messages' ? 'Messages' : 'Gallery'}
+                  {label}
                 </button>
               ))}
             </nav>
-            <div className="mt-8">{tab === 'messages' ? <Messages onAuthError={onAuthError} /> : <Gallery onAuthError={onAuthError} />}</div>
+            <div className="mt-8">
+              {tab === 'messages' && <Messages onAuthError={onAuthError} />}
+              {tab === 'gallery' && <Gallery onAuthError={onAuthError} />}
+              {tab === 'blog' && <AdminBlog onAuthError={onAuthError} />}
+            </div>
           </>
         )}
       </main>

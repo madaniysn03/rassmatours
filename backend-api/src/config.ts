@@ -41,4 +41,20 @@ export const config = {
   frontendDir: resolvePath(str('FRONTEND_DIR')),
   trustProxy: str('TRUST_PROXY') === '1' || str('TRUST_PROXY') === 'true',
   inquiryRateLimit: num('INQUIRY_RATE_LIMIT', 5),
+  /**
+   * Reconstruction du site après un changement du blog (les articles sont prérendus en HTML au build du site).
+   * URL appelée en POST (webhook de déploiement, ou API Dokploy application.deploy), en-têtes « Nom: valeur »
+   * séparés par des « ; », corps JSON optionnel. Vide : pas de reconstruction automatique.
+   */
+  siteRebuild: {
+    url: str('SITE_REBUILD_URL'),
+    headers: Object.fromEntries(
+      str('SITE_REBUILD_HEADERS')
+        .split(';')
+        .map((h) => h.split(/:(.*)/s).map((x) => x.trim()))
+        .filter(([k, v]) => k && v),
+    ) as Record<string, string>,
+    body: str('SITE_REBUILD_BODY'),
+    delaySeconds: num('SITE_REBUILD_DELAY', 120),
+  },
 }

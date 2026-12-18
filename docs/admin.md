@@ -1,6 +1,7 @@
 # Admin (/admin/)
 
-Espace privé pour le client : lire les messages du formulaire de contact et gérer la galerie de la page Tours.
+Espace privé pour le client : lire les messages du formulaire de contact, gérer la galerie de la page Tours et écrire
+les articles du blog.
 La page est dans le site (`frontend/src/pages/Admin.tsx`) ; elle parle à l'API de `backend-api/` (`/api/admin/*`).
 
 ## Mot de passe
@@ -21,11 +22,15 @@ La page est dans le site (`frontend/src/pages/Admin.tsx`) ; elle parle à l'API 
   galerie n'est pas initialisée, ou si l'API ne répond pas, elle affiche la galerie du dépôt.
   Les vidéos ne s'ajoutent pas depuis l'admin ; on peut les déplacer ou les retirer.
 
+- **Blog** : écrire, prévisualiser, publier, dépublier et supprimer les articles de `/blog/`. Voir [blog.md](blog.md).
+
 ## Données
 
 ```
 backend-api/data/
 ├── inquiries/<id>.json          # un message par fichier
+├── blog/<id>.json               # un article par fichier
+├── flags.json                   # articles d'exemple déjà ajoutés
 └── gallery/
     ├── manifest.json            # ordre, rangées, descriptions
     └── images/<key>[.json]      # photos envoyées + type MIME

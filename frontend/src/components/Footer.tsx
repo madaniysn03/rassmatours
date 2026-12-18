@@ -64,6 +64,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/blog/" className="text-ivory/85 transition-colors hover:text-ivory">
+                Travel blog
+              </Link>
+            </li>
+            <li>
               <Link to="/faq/" className="text-ivory/85 transition-colors hover:text-ivory">
                 FAQ
               </Link>

@@ -159,6 +159,7 @@ rassmatours/
 
 - [docs/deploy.md](docs/deploy.md) — mise en production sur un serveur.
 - [docs/admin.md](docs/admin.md) — espace d'administration.
+- [docs/blog.md](docs/blog.md) — blog : écriture dans l'admin, prérendu des articles, reconstruction du site.
 - `docs/seo-*.md` — audit, keyword map, plan de contenu, redirections, checklist de lancement.
 - `research/` — audit initial, direction créative, validation client, catalogue d'images, rapports de tests.
 

@@ -6,7 +6,8 @@ export type StaticRoute = { path: string; priority: number; changefreq: string; 
 
 /**
  * Chemins statiques à prérendre (scripts/prerender.mjs). Convention : minuscules, slash final.
- * Seules les routes `indexable` figurent dans le sitemap.
+ * Seules les routes `indexable` figurent dans le sitemap. Les articles du blog (/blog/<slug>/) viennent de l'API au
+ * build et sont ajoutés par le prérendu ; /blog/ n'est indexable que s'il a au moins un article.
  */
 export const staticPaths: StaticRoute[] = [
   { path: '/', priority: 1, changefreq: 'weekly', indexable: true },
@@ -19,6 +20,7 @@ export const staticPaths: StaticRoute[] = [
   { path: '/tangier-ferry-guide/', priority: 0.8, changefreq: 'monthly', indexable: true },
   { path: '/about/', priority: 0.6, changefreq: 'monthly', indexable: true },
   { path: '/faq/', priority: 0.7, changefreq: 'monthly', indexable: true },
+  { path: '/blog/', priority: 0.7, changefreq: 'weekly', indexable: true },
   { path: '/contact/', priority: 0.8, changefreq: 'monthly', indexable: true },
   { path: '/privacy/', priority: 0.1, changefreq: 'yearly', indexable: false },
   { path: '/admin/', priority: 0, changefreq: 'yearly', indexable: false },

@@ -1,6 +1,12 @@
 /** Appels de /admin/ vers backend-api (cookie de session HttpOnly, en-tête anti-CSRF). */
 import { defaultManifest, type GalleryManifest } from './gallery-manifest'
 import { apiUrl } from './api'
+import type { BlogCover, BlogPost } from './blog'
+
+/** Article tel que l'admin le lit et l'écrit. */
+export type AdminPost = Omit<BlogPost, 'readingMinutes'>
+export type PostInput = Partial<Pick<AdminPost, 'slug' | 'title' | 'metaTitle' | 'description' | 'body' | 'relatedTours' | 'status'>> & { cover?: BlogCover | null }
+export type RebuildState = { configured: boolean; scheduledAt: string | null; lastRunAt: string | null; lastStatus: 'ok' | 'error' | null; lastError: string | null }
 
 export type AdminMessage = {
   id: string
@@ -64,6 +70,24 @@ export const adminApi = {
     (await call<{ manifest: GalleryManifest }>('/api/admin/gallery', { method: 'PUT', body: JSON.stringify({ items }) })).manifest,
   deleteGalleryItem: async (id: string) => (await call<{ manifest: GalleryManifest }>(`/api/admin/gallery/${id}`, { method: 'DELETE' })).manifest,
   uploadGalleryImage: (form: FormData) => call<{ manifest: GalleryManifest }>('/api/admin/gallery', { method: 'POST', body: form }),
+
+  blog: () => call<{ posts: AdminPost[]; rebuild: RebuildState }>('/api/admin/blog'),
+  createPost: (input: PostInput) => call<{ post: AdminPost; rebuild: RebuildState }>('/api/admin/blog', { method: 'POST', body: JSON.stringify(input) }),
+  updatePost: (id: string, input: PostInput) =>
+    call<{ post: AdminPost; rebuild: RebuildState }>(`/api/admin/blog/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+  deletePost: (id: string) => call<{ ok: true; rebuild: RebuildState }>(`/api/admin/blog/${id}`, { method: 'DELETE' }),
+  /** Photo d'article, préparée par prepareImage : renvoie ses adresses et dimensions. */
+  uploadBlogImage: async (file: File) => {
+    const { full, small } = await prepareImage(file)
+    const ext = full.blob.type === 'image/webp' ? 'webp' : 'jpg'
+    const form = new FormData()
+    form.set('file', full.blob, `photo.${ext}`)
+    form.set('small', small.blob, `photo-small.${ext}`)
+    form.set('width', String(full.width))
+    form.set('height', String(full.height))
+    return call<{ src: string; small: string; width: number; height: number }>('/api/admin/blog/image', { method: 'POST', body: form })
+  },
+  rebuildSite: () => call<{ rebuild: RebuildState }>('/api/admin/site-rebuild', { method: 'POST' }),
 }
 
 /**

@@ -1,7 +1,8 @@
 /**
  * Service optionnel du site construit (FRONTEND_DIR = frontend/dist), avec le comportement d'un hébergeur statique :
  * redirections 301 de _redirects, slash final canonique, 404.html avec le statut 404, en-têtes de _headers,
- * cache long pour /assets/ et /fonts/, compression gzip du texte, requêtes partielles (Range) pour les vidéos.
+ * cache long pour /assets/ et /fonts/, compression gzip du texte, requêtes partielles (Range) pour les vidéos,
+ * page générique pour les articles du blog publiés depuis le dernier build.
  * Inutile si nginx ou Apache sert le site et ne relaie que /api/ vers ce serveur.
  */
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
@@ -87,6 +88,12 @@ export function createStaticHandler(dist: string) {
         file = candidate
         break
       }
+    }
+    // Article publié depuis le dernier build : page générique qui charge l'article depuis l'API (voir docs/blog.md).
+    const blogFallback = join(dist, 'blog', 'article-fallback.html')
+    if (!file && /^\/blog\/[a-z0-9-]+\/?$/.test(pathname) && (await isFile(blogFallback))) {
+      if (!pathname.endsWith('/')) return c.redirect(`${pathname}/${url.search}`, 301)
+      file = blogFallback
     }
     const status = file ? 200 : 404
     file ??= join(dist, '404.html')
